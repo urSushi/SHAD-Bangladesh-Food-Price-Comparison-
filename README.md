@@ -1,105 +1,69 @@
-# 🍔 SHAD (স্বাদ) — Bangladesh Food Price Comparison Engine
-### *The "Trivago" for Online Food Delivery in Bangladesh*
+# SHAD (স্বাদ) — Bangladesh Food Price Comparison Engine
 
-SHAD is an intelligent, multi-platform food price comparison platform that empowers Bangladeshi foodies to compare menu item prices, delivery charges, arrival times, and active promo coupons across **Pathao Food**, **foodpanda Bangladesh**, and **Foodi BD** side-by-side in one place.
+SHAD is a full-stack food delivery price comparison platform for Bangladesh. It helps users compare menu item prices, location-based delivery fees, estimated delivery times, and active promo codes side-by-side across **Pathao Food**, **foodpanda**, and **Foodi**.
 
----
+## Key Features
 
-## 🚀 Quick Start: Running the Fullstack App
+- **Multi-Platform Price Comparison:** Compare dish prices, delivery charges, and total checkout costs across Pathao Food, foodpanda, and Foodi in one view.
+- **Dhaka Location-Aware Delivery Estimates:** Select from Dhaka locations to calculate distance-aware delivery fees and ETAs.
+- **Coupon & Discount Breakdown:** View active platform vouchers and calculate net savings per order.
+- **User & Admin Authentication:** JWT-based signup/login (`bcryptjs` password hashing) with role-based access for regular users and admins.
+- **Favorites & Menu Exploration:** Save favorite dishes, browse restaurant menus, and inspect detailed price breakdowns.
+- **Admin Control Center:** Manage restaurants, food items, platform pricing, coupons, and live sync operations.
+- **Resilient Data Layer:** Uses PostgreSQL (`pg`) with a full SQL schema (`backend/src/db/schema.sql`) and automatically falls back to a local JSON store (`backend/data/db_store.json`) when PostgreSQL is unavailable.
 
-You can run the fullstack application (Backend API + Frontend UI) directly using any of the following:
+## Tech Stack
 
-### 1. NPM / PNPM Command:
-```bash
-pnpm run run_fullstack
-# or
-npm run run_fullstack
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide React
+- **Backend:** Node.js, Express 5, TypeScript (`tsx`), JWT (`jsonwebtoken`), `bcryptjs`, `cors`
+- **Database:** PostgreSQL 16 (Docker Compose ready) + JSON persistence fallback
+- **Testing & Formatting:** `tsx --test`, `oxfmt`
+
+## Project Structure
+
+```text
+├── backend/
+│   ├── data/               # Fallback persistent JSON store
+│   └── src/
+│       ├── config/         # Environment configuration
+│       ├── controllers/    # Route handlers (auth, foods, restaurants, coupons, etc.)
+│       ├── db/             # PostgreSQL schema, init, and health check
+│       ├── middleware/     # Auth & error handling middleware
+│       ├── routes/         # Express API routes (/api/*)
+│       └── server.ts       # Express server entrypoint
+├── src/
+│   ├── components/         # UI modals, restaurant cards, and AdminPortal
+│   ├── data/               # Fallback frontend data
+│   ├── api.ts              # API client
+│   ├── dhakaLocations.ts   # Dhaka area coordinates
+│   └── App.tsx             # Main React application
+├── tests/                  # API, auth, coupon, and price comparison tests
+├── docker-compose.yml      # PostgreSQL 16 container setup
+└── package.json            # Scripts and dependencies
 ```
 
-### 2. Double-Click or Terminal Scripts:
-- **Windows Batch file**: Double click `run_fullstack.bat` or run `.\run_fullstack.bat`
-- **PowerShell**: `.\run_fullstack.ps1`
-- **Linux / Mac / Bash**: `./run_fullstack.sh`
+## Getting Started
 
----
-
-## 🔑 Default Credentials
-
-### 🛡️ Administrator Account:
-- **Email:** `admin@shad.com`
-- **Password:** `Admin123!`
-- **Capabilities:** Access the full **Admin Control Center**, add/edit food items and prices across Pathao/Foodpanda/Foodi, create and manage coupon codes, trigger live platform sync crawlers, and manage registered users.
-
-### 👤 Demo Foodie Account:
-- **Email:** `foodie@shad.com`
-- **Password:** `User123!`
-- **Capabilities:** Save favorite dishes to database, receive location-based delivery fee calculations, calculate net coupon savings.
-
-*(One-click demo login buttons are also available on the login modal!)*
-
----
-
-## 🗄️ Database Architecture & PostgreSQL Setup
-
-SHAD includes **native PostgreSQL support** with a complete DDL schema (`backend/src/db/schema.sql`) and migration runner, plus a high-performance auto-persistent store fallback if PostgreSQL is not currently running.
-
-### Using PostgreSQL (Recommended for Production):
-1. Make sure your PostgreSQL server is running (Port 5432).
-2. Create the database:
-   ```sql
-   CREATE DATABASE shad_food_db;
+1. **Install dependencies:**
+   ```bash
+   pnpm install
    ```
-3. Configure your connection string in `.env`:
-   ```env
-   DATABASE_URL=postgresql://postgres:<your_password>@localhost:5432/shad_food_db
+
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env` and update `DATABASE_URL`, `JWT_SECRET`, and admin credentials as needed.
+
+3. **(Optional) Start PostgreSQL via Docker:**
+   ```bash
+   docker-compose up -d
    ```
-4. When you start the server, SHAD will automatically connect, execute all table DDLs, create indexes, and seed initial vendors and dishes!
 
-### Built-in Resilient Fallback:
-If PostgreSQL credentials differ or the service is temporarily paused, SHAD automatically runs using its built-in persistent storage engine in `./backend/data/db_store.json`. Data persists across restarts without crashing!
+4. **Run the full-stack app (Backend + Frontend):**
+   ```bash
+   pnpm run run_fullstack
+   ```
 
----
-
-## 🌐 In-Depth Platform & Vendor Coverage
-
-SHAD models the authentic Bangladeshi online food delivery ecosystem:
-
-| Platform | Domain | Base Delivery Fee | Peak Features | Sample Vouchers |
-| :--- | :--- | :--- | :--- | :--- |
-| **Pathao Food** | `food.pathao.com` | ৳30 – ৳45 | Fastest fleet, distance-based pricing, Pathao Points | `PATHAO50`, `FREEDEL`, `PATHAOPOINTS` |
-| **foodpanda BD** | `foodpanda.com.bd` | ৳25 – ৳39 | PandaPro Free Delivery, nationwide vendor reach | `FPPROMO`, `PANDAPRO`, `BKASH25` |
-| **Foodi BD** | `foodibd.com` | ৳25 – ৳40 | US-Bangla Group backing, frequent flat discounts | `FOODI100`, `FOODIFAST`, `USBFREE` |
-
-### Dhaka Vendors & Chains Covered:
-- **Sultan’s Dine** (Dhanmondi, Gulshan, Banani, Uttara, Mirpur) — Basmati Kacchi Biryani & Borhani
-- **Kacchi Bhai** (Dhanmondi, Mirpur, Mohammadpur) — Special Basmati Kacchi
-- **Chillox** (Banani, Dhanmondi, Khilgaon, Uttara) — Classic Smash Beef Burger
-- **Takeout** (Dhanmondi, Banani, Uttara, Bailey Road) — Original Beef Burger with Cheese
-- **Madchef** (Banani, Dhanmondi) — Dhaka Delight Artisan Burger
-- **Pizza Hut Bangladesh** (Nationwide) — Chicken Supreme Pan Pizza
-- **Star Kabab & Restaurant** (Dhanmondi, Banani) — Special Mutton Kabab with Naan
-- **Khanas** (Khilgaon, Dhanmondi) — Crispy Chicken Platters & Subs
-- **Kiyoshi** (Gulshan 2) — Spicy Chicken Miso Ramen
-- **Dhaba** (Banani) — Paneer Butter Masala Combo
-
----
-
-## 💡 Trivago-Inspired Expansion Ideas for SHAD
-
-1. **Multi-Item Cart & Basket Optimizer**:
-   - Like Trivago comparing package bundles, allow users to add multiple dishes (e.g. 2 Burgers + 1 Fries + 2 Cokes). The optimizer evaluates whether splitting or buying together on Pathao, Foodpanda, or Foodi delivers the lowest total checkout after tiered vouchers and combined delivery charges.
-
-2. **Dhaka Weather & Rain Surge Tracker**:
-   - Monsoon rains in Dhaka cause delivery fees on Pathao/Foodpanda to spike from ৳30 to ৳80–120. A live surge monitor notifies foodies when surge fees normalize or when another platform offers flat delivery during rain.
-
-3. **Fintech & Mobile Wallet Cashback Engine**:
-   - Aggregate daily payment method perks: bKash 15% cashback on Pathao Food, Nagad ৳30 discount on Foodpanda, and City Bank Amex 20% cashback on Foodi. Calculate the true *net out-of-pocket price*.
-
-4. **Subscription ROI Calculator (PandaPro vs Pathao Points)**:
-   - Provide an interactive calculator where users enter their monthly delivery orders to see whether paying ৳99/month for PandaPro actually saves them money.
-
-5. **Real-time Price Drop Alerts**:
-   - Users can save their favorite dish and set a target price (e.g. "Alert me when Sultan's Dine Kacchi is under ৳460 in Dhanmondi").
-
-6. **AI Craving Concierge (Gemini-Powered)**:
-   - Natural language search: *"Find me the best rated beef burger under ৳350 in Gulshan that delivers in under 30 minutes."*
+5. **Run tests & build:**
+   ```bash
+   pnpm test
+   pnpm run build
+   ```
