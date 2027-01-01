@@ -1,0 +1,17 @@
+{
+  "title": "SHAD (স্বাদ) — Bangladesh Food Price Comparison",
+  "description": "Compare food prices across Pathao Food, foodpanda BD & Foodi BD. Find the best deals, coupons, and delivery fees in one place.",
+  "icons": {
+    "icon": "/logo.jpg"
+  },
+  "openGraph": {
+    "image": "/logo.jpg"
+  },
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
